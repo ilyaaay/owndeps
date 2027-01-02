@@ -1,4 +1,7 @@
-use crate::darwin::error::Error;
+use crate::{
+    darwin::error::Error,
+    shared::package::{Packages, get_shared_packages},
+};
 use std::process::Command;
 
 #[derive(Debug, Clone, Copy)]
@@ -21,6 +24,12 @@ impl Kind {
             Self::Cask => "cask",
         }
     }
+}
+
+pub fn get_packages() -> Result<Packages, Error> {
+    Ok(get_shared_packages(include_str!(
+        "../../packages/darwin/packages.toml"
+    ))?)
 }
 
 pub fn installed(kind: Kind) -> Result<Vec<String>, Error> {

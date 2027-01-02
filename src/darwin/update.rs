@@ -3,8 +3,7 @@ use crate::{
         error::Error,
         package::{self, Kind},
     },
-    platform::SupportedPlatform,
-    shared::package::{Packages, load},
+    shared::package::Packages,
     statistic::UpdateStatistic,
 };
 use std::{
@@ -13,7 +12,7 @@ use std::{
 };
 
 pub fn install(dry_run: bool) -> Result<UpdateStatistic, Error> {
-    let packages = load(SupportedPlatform::Darwin)?;
+    let packages = package::get_packages()?;
     let mut statistic = UpdateStatistic::default();
     let mut has_missing = false;
 
@@ -50,7 +49,7 @@ pub fn install(dry_run: bool) -> Result<UpdateStatistic, Error> {
 }
 
 pub fn update(dry_run: bool, assume_yes: bool) -> Result<UpdateStatistic, Error> {
-    let packages = load(SupportedPlatform::Darwin)?;
+    let packages = package::get_packages()?;
     let mut targets: Vec<(Kind, Vec<String>)> = Vec::new();
 
     for (kind, wanted) in groups(&packages) {

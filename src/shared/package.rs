@@ -1,16 +1,12 @@
-use crate::platform::SupportedPlatform;
 use serde::Deserialize;
 use std::collections::BTreeMap;
-
-const SHARED: &str = include_str!("../../packages/shared/packages.toml");
-const DARWIN: &str = include_str!("../../packages/darwin/packages.toml");
-const LINUX: &str = include_str!("../../packages/linux/packages.toml");
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Packages {
     pub formulae: BTreeMap<String, String>,
     pub casks: BTreeMap<String, String>,
+    pub packages: BTreeMap<String, String>,
 }
 
 impl Packages {
@@ -21,17 +17,13 @@ impl Packages {
     pub fn merge(&mut self, other: Self) {
         self.formulae.extend(other.formulae);
         self.casks.extend(other.casks);
+        self.packages.extend(other.packages);
     }
 }
 
-pub fn load(platform: SupportedPlatform) -> Result<Packages, toml::de::Error> {
-    let mut packages = Packages::parse(SHARED)?;
-
-    let platform_packages = match platform {
-        SupportedPlatform::Darwin => DARWIN,
-        SupportedPlatform::Linux => LINUX,
-    };
-    packages.merge(Packages::parse(platform_packages)?);
+pub fn get_shared_packages(platform_source: &str) -> Result<Packages, toml::de::Error> {
+    let mut packages = Packages::parse(include_str!("../../packages/shared/packages.toml"))?;
+    packages.merge(Packages::parse(platform_source)?);
 
     Ok(packages)
 }

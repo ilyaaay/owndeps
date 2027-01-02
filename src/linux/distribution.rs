@@ -8,7 +8,7 @@ pub enum DistributionError {
     Unsupported(String),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum SupportedDistributions {
     Fedora,
 }
@@ -17,6 +17,12 @@ impl SupportedDistributions {
     pub fn package_manager(&self) -> &str {
         match self {
             SupportedDistributions::Fedora => "dnf",
+        }
+    }
+
+    pub fn packages_source(&self) -> &'static str {
+        match self {
+            SupportedDistributions::Fedora => include_str!("../../packages/linux/fedora.toml"),
         }
     }
 }
@@ -56,7 +62,7 @@ pub fn get_distribution<'a, I: Iterator<Item = &'a str>>(iterator: I) -> io::Res
         if let Some((key, value)) = line.split_once('=')
             && key == "ID"
         {
-            return Ok(value.into());
+            return Ok(value.trim().trim_matches('"').into());
         }
     }
 

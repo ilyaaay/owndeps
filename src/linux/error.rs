@@ -1,11 +1,16 @@
-use crate::linux::disribution::DistributionError;
-use std::io;
+use crate::linux::distribution::DistributionError;
+use std::{io, process::ExitStatus};
 
 #[derive(Debug)]
 pub enum Error {
     Io(io::Error),
     Distribution(DistributionError),
-    Update,
+    Packages(toml::de::Error),
+    CommandFailed {
+        command: String,
+        status: ExitStatus,
+        stderr: String,
+    },
 }
 
 impl From<io::Error> for Error {
@@ -17,5 +22,11 @@ impl From<io::Error> for Error {
 impl From<DistributionError> for Error {
     fn from(value: DistributionError) -> Self {
         Self::Distribution(value)
+    }
+}
+
+impl From<toml::de::Error> for Error {
+    fn from(value: toml::de::Error) -> Self {
+        Self::Packages(value)
     }
 }

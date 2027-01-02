@@ -26,7 +26,7 @@ fn main() -> Result<(), AppError> {
             Options::Command(command_variants) => match command_variants {
                 CommandVariants::Update => match platform {
                     SupportedPlatform::Linux => {
-                        linux::update::update()?;
+                        linux::update::update(dry_run, assume_yes)?;
                     }
                     SupportedPlatform::Darwin => {
                         darwin::update::update(dry_run, assume_yes)?;
@@ -34,7 +34,7 @@ fn main() -> Result<(), AppError> {
                 },
                 CommandVariants::Install => match platform {
                     SupportedPlatform::Linux => {
-                        eprintln!("install is not supported on linux yet");
+                        linux::update::install(dry_run)?;
                     }
                     SupportedPlatform::Darwin => {
                         darwin::update::install(dry_run)?;

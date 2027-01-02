@@ -1,5 +1,5 @@
 // #[cfg(target_os = "linux")]
-mod disribution;
+mod distribution;
 pub mod error;
 mod package;
 // #[cfg(target_os = "linux")]
