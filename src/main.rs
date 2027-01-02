@@ -4,6 +4,7 @@ mod error;
 mod linux;
 mod package;
 mod platform;
+mod shared;
 mod statistic;
 
 use crate::{
@@ -16,22 +17,28 @@ use cli::CliArgs;
 fn main() -> Result<(), AppError> {
     let platform = SupportedPlatform::try_new()?;
     let options = CliArgs::new().options();
-
-    if options.contains(&Options::DryRun) {
-        println!("dry run finished");
-
-        return Ok(());
-    }
+    let dry_run = options.contains(&Options::DryRun);
+    let assume_yes = options.contains(&Options::Yes);
 
     for x in options {
         match x {
-            Options::DryRun => todo!(),
+            Options::DryRun | Options::Yes => {}
             Options::Command(command_variants) => match command_variants {
                 CommandVariants::Update => match platform {
                     SupportedPlatform::Linux => {
                         linux::update::update()?;
                     }
-                    SupportedPlatform::Darwin => unimplemented!(),
+                    SupportedPlatform::Darwin => {
+                        darwin::update::update(dry_run, assume_yes)?;
+                    }
+                },
+                CommandVariants::Install => match platform {
+                    SupportedPlatform::Linux => {
+                        eprintln!("install is not supported on linux yet");
+                    }
+                    SupportedPlatform::Darwin => {
+                        darwin::update::install(dry_run)?;
+                    }
                 },
             },
             Options::Unknown(x) => eprintln!("unknown option: {x}"),

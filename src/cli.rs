@@ -18,6 +18,7 @@ impl CliArgs {
 #[derive(Debug, PartialEq)]
 pub enum Options {
     DryRun,
+    Yes,
     Command(CommandVariants),
     Unknown(String),
 }
@@ -25,8 +26,10 @@ pub enum Options {
 impl From<&str> for Options {
     fn from(value: &str) -> Self {
         match value {
+            "--install" | "--i" => Self::Command(CommandVariants::Install),
             "--update" | "--u" => Self::Command(CommandVariants::Update),
             "--dry-run" => Self::DryRun,
+            "--yes" | "--y" => Self::Yes,
             x => Options::Unknown(x.into()),
         }
     }
@@ -34,5 +37,6 @@ impl From<&str> for Options {
 
 #[derive(Debug, PartialEq)]
 pub enum CommandVariants {
+    Install,
     Update,
 }

@@ -1,4 +1,4 @@
-use crate::{linux, platform::PlatformError};
+use crate::{darwin, linux, platform::PlatformError};
 use std::io;
 
 #[derive(Debug)]
@@ -6,6 +6,7 @@ pub enum AppError {
     Platform(PlatformError),
     Io(io::Error),
     UpdateLinux(linux::error::Error),
+    UpdateDarwin(darwin::error::Error),
 }
 
 impl From<PlatformError> for AppError {
@@ -23,5 +24,11 @@ impl From<io::Error> for AppError {
 impl From<linux::error::Error> for AppError {
     fn from(value: linux::error::Error) -> Self {
         Self::UpdateLinux(value)
+    }
+}
+
+impl From<darwin::error::Error> for AppError {
+    fn from(value: darwin::error::Error) -> Self {
+        Self::UpdateDarwin(value)
     }
 }
